@@ -13,7 +13,7 @@
   <link rel="icon" href="app-icon.png?v=20260907_1" type="image/png">
   <link rel="apple-touch-icon" href="app-icon.png?v=20260907_1">
   <title>사하의집 근무계획 - 연가 및 시간외 관리</title>
-  <link rel="stylesheet" href="styles.css?v=202701_2">
+  <link rel="stylesheet" href="styles.css?v=202701_d1">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
@@ -27,9 +27,9 @@
   <header style="display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; flex-wrap: wrap; padding: 0.75rem 1.5rem;">
     <div style="display: flex; align-items: center; gap: 1.5rem; flex-wrap: wrap; flex: 1;">
       <div class="logo-section">
-        <div class="logo-icon">사하</div>
+        <div class="logo-icon" aria-hidden="true"><svg width="39" height="22" viewBox="0 0 60 22"><path fill="#f49a52" d="M0 1h18v20H0z"/><circle cx="18" cy="11" r="10" fill="#ffda30"/><path fill="#ee7036" d="M18 1a10 10 0 0 0 0 20z"/><path fill="#8bca94" d="M37 1v20h23z"/><path fill="#aec815" d="M28 1v20h23z"/><path fill="#64a100" d="M37 9v12h14z"/></svg></div>
         <div class="logo-text">
-          <h1>사하의집 근무계획</h1>
+          <h1>사하의집<span class="brand-tail"> 근무계획</span></h1>
           <p>사하의집 연가 및 시간외 관리 시스템</p>
         </div>
       </div>
@@ -210,7 +210,9 @@
           
           <!-- Mini personal calendar -->
           <div class="card personal-calendar-card" style="flex: 1; min-width: 320px; height: fit-content; margin-bottom: 0;">
+            <div id="shift-banner" aria-live="polite" hidden></div>
             <div class="mobile-calendar-heading">
+              <button type="button" id="calendar-today">오늘</button>
               <button type="button" class="mobile-month-button" data-mobile-month-delta="-1" aria-label="이전달">‹</button>
               <h3 style="font-size: 1rem; margin: 0; font-weight: 600;" id="my-cal-label">내 근무 달력</h3>
               <button type="button" class="mobile-month-button" data-mobile-month-delta="1" aria-label="다음달">›</button>
@@ -529,14 +531,15 @@
 
   <!-- Logged-in staff only: app-like bottom navigation -->
   <nav id="mobile-bottom-nav" class="mobile-bottom-nav no-print" aria-label="직원용 메뉴" style="display: none;">
-    <button type="button" class="mobile-bottom-nav-btn active" data-mobile-screen="mine">내 근무표</button>
-    <button type="button" class="mobile-bottom-nav-btn" data-mobile-screen="all">전체 근무표</button>
-    <button type="button" class="mobile-bottom-nav-btn" data-mobile-screen="request">신청</button>
-    <button type="button" id="mobile-admin-approval-tab" class="mobile-bottom-nav-btn" data-mobile-screen="approval" hidden>결재</button>
+    <button type="button" class="mobile-bottom-nav-btn active" data-mobile-screen="mine"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 5h16v16H4z M8 3v4m8-4v4M4 10h16m-12 4h3m-3 3h6"/></svg>내 근무표</button>
+    <button type="button" class="mobile-bottom-nav-btn" data-mobile-screen="all"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4h18v16H3zM3 10h18M9 10v10m6-10v10"/></svg>전체 근무표</button>
+    <button type="button" class="mobile-bottom-nav-btn" data-mobile-screen="request"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 3h12v18H6zM9 7h6M9 12h6M9 16h3"/></svg>신청</button>
+    <button type="button" class="mobile-bottom-nav-btn" id="mobile-profile"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4 21a8 7 0 0 1 16 0"/></svg>내 정보</button>
+    <button type="button" id="mobile-admin-approval-tab" class="mobile-bottom-nav-btn" data-mobile-screen="approval" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 3h14v18H5zM8 12l3 3 5-6"/></svg>결재</button>
   </nav>
   <nav id="admin-mobile-bottom-nav" class="mobile-bottom-nav no-print" aria-label="관리자용 메뉴" style="display: none;">
-    <button type="button" class="mobile-bottom-nav-btn active" data-admin-mobile-screen="roster">전체 근무표</button>
-    <button type="button" class="mobile-bottom-nav-btn" data-admin-mobile-screen="approval">결재</button>
+    <button type="button" class="mobile-bottom-nav-btn active" data-admin-mobile-screen="roster"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4h18v16H3zM3 10h18M9 10v10m6-10v10"/></svg>전체 근무표</button>
+    <button type="button" class="mobile-bottom-nav-btn" data-admin-mobile-screen="approval"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 3h14v18H5zM8 12l3 3 5-6"/></svg>결재</button>
   </nav>
 
   <!-- Personal schedule dialog -->
@@ -1099,8 +1102,8 @@
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <script src="auth-service.js?v=20260814_3"></script>
-  <script src="app.js?v=202701_2"></script>
-  <script src="mobile-enhancements.js?v=202701_2"></script>
+  <script src="app.js?v=202701_d1"></script>
+  <script src="mobile-enhancements.js?v=202701_d1"></script>
   <script src="pwa.js?v=20260814_1"></script>
 </body>
 </html>

@@ -2577,6 +2577,66 @@ function renderMobileRequestHistory(requests) {
   }).join('');
 }
 
+function shiftLandscape(s) {
+const shifts=['주','조','당','야','휴','연'],palette=[
+['#d5edff','#153e65','#94cee0','#49aba3','#1e8580','#ffbf43'],
+['#ffe5cd','#753c25','#f5b183','#e48763','#b0584a','#ff8644'],
+['#deefe0','#144c39','#a0ceaa','#5aa77b','#237754','#ffae42'],
+['#213457','#ffffff','#445688','#33446d','#162945','#ffe896'],
+['#e4f0d6','#2f5030','#abd191','#68ad79','#26745f','#ffc25e'],
+['#d5f3f1','#124e61','#87d8da','#36b2bd','#187f99','#ffac4a']]
+
+const [sky,ink,a,b,c,sun]=palette[shifts.indexOf(s)]
+const tree=(x,y,size)=>'<g transform="translate('+x+' '+y+') scale('+size+')"><path fill="'+c+'" d="M0 0l-12 30h6l-10 17h32L6 30h6Z"/><path fill="#fff" opacity=".18" d="M0 0v47h-16l10-17h-6z"/><path stroke="'+c+'" stroke-width="3" d="M0 46v6"/></g>'
+const night=s==='야',sea=s==='연',rise=s==='조'
+const art=`<svg aria-hidden="true" viewBox="0 0 196 116">
+<circle cx="126" cy="${rise?70:39}" r="34" fill="${sun}" opacity=".18"/><circle cx="126" cy="${rise?70:39}" r="23" fill="${sun}"/>
+${night?'<circle cx="135" cy="30" r="21" fill="#213457"/><path fill="#fff7c1" d="M77 14l2 6 6 2-6 2-2 6-2-6-6-2 6-2zm90 20 1 4 4 1-4 1-1 4-1-4-4-1 4-1z"/><g fill="white"><circle cx="57" cy="41" r="1.4"/><circle cx="98" cy="37" r="1"/><circle cx="155" cy="16" r="1.3"/></g>':'<path fill="white" opacity=".85" d="M141 51q-6-8 7-9 6-17 20-4 9-1 12 7 11 1 7 6ZM53 58q-5-7 6-8 7-13 17-3 10 0 11 11Z"/>'}
+${!sea&&!night?'<path d="M56 30q5-2 10 4 1-6 8-7m4-9q4-1 7 3 2-5 6-5" fill="none" stroke="'+ink+'" stroke-width="1.7" stroke-linecap="round"/>':''}
+<path fill="${a}" d="M21 116Q75 46 118 67Q152 68 196 43V116Z"/>
+<path fill="${b}" d="M0 116Q54 67 102 82T196 65V116Z"/>
+${sea?'<path fill="#fff0c6" d="M0 116q37-29 102-19t94-4v23z"/><path fill="white" d="M101 37l24-9-5-22 6-2 13 19 15-5q14 0 6 6l-20 8-5 21-6 1-2-18-22 5z"/><path d="M34 81q30-29 67-37" stroke="#388eaa" stroke-dasharray="4 5" fill="none"/>':
+ (s==='당'||night?'<path fill="#fff3d5" d="M83 66l25-23 25 23v27H83z"/><path fill="#da6333" d="M76 68l32-31 32 31h-10l-22-21-22 21z"/><rect x="102" y="71" width="12" height="21" rx="2" fill="#aa5738"/><path fill="'+(night?'#ffbf3c':'#77ac99')+'" d="M89 71h8v9h-8zm30 0h8v9h-8z"/>':s==='휴'?tree(103,29,1.2)+tree(81,54,.8):rise?'<path d="M30 103Q76 54 114 80T196 68V116H30" fill="#ce7359"/>':'<path d="M102 89V57m0 1L83 47m19 11 19-11m-19 11v22" stroke="white" stroke-width="4" stroke-linecap="round"/>')+
+tree(156,39,1.12)+tree(180,59,.78)+tree(58,70,.67)+
+'<path d="M0 116Q66 76 128 92T196 85V116Z" fill="'+c+'"/><path fill="#fff3d5" opacity=".78" d="M105 90q-37 8-12 14t-7 12h30q16-9-8-14t5-12Z"/>'}
+</svg>`
+return {sky, ink, art}
+}
+
+let bannerDate = '';
+function showShiftBanner(employee, dateStr) {
+  bannerDate = dateStr;
+  const banner = document.getElementById('shift-banner');
+  const shift = calculateShift(employee, dateStr);
+  const date = parseLocalDate(dateStr);
+  const code = shift?.[0];
+  const work = ['주','조','당','야'].includes(code);
+  const {sky, ink, art} = shiftLandscape(work || shift === '연가' ? code : '휴');
+  banner.hidden = false;
+  banner.style.backgroundColor = sky;
+  banner.style.color = ink;
+  const dayText = date.getMonth()+1 + '월 ' + date.getDate() + '일 ' + '일월화수목금토'[date.getDay()] + '요일';
+  let hours = '';
+  if (work) {
+    const manual = shiftModifications.some(m => m.employeeId === employee.id && m.date === dateStr);
+    const plan = !manual && planDay(employee,dateStr);
+    const [start,end] = {주:[9,18], 조:[7,16], 당:[7,dateStr >= '2027-01-01'?18:19], 야:[18,9]}[code];
+    const clock = n => String(n).padStart(2,'0') + ':00';
+    hours = clock(start - (plan?.before || 0)) + ' – ' + (code === '야' ? '익일 ' : '') +
+      clock(end + (plan?.after || 0) - (plan?.early || 0));
+    if (manual || overtimeRequests.some(r=>r.employeeId===employee.id && r.date===dateStr && r.status==='approved')) {
+      hours = '기본 ' + hours;
+    }
+  } else if (shift === '휴무') {
+    hours = getOvertimeHours(employee,dateStr) ? '시간외 내역 확인' : '근무 없음';
+  }
+  banner.innerHTML = art + '<div><small></small><strong></strong><span></span></div>';
+  banner.querySelector('small').textContent = dayText;
+  banner.querySelector('strong').textContent = work ? shift+' 근무' : shift;
+  banner.querySelector('span').textContent = hours;
+  banner.title = getShiftTooltipText(shift, employee, dateStr);
+}
+
 // Render personal calendar for My Page
 function renderMyCalendar() {
   if (!currentUser) return;
@@ -2586,8 +2646,12 @@ function renderMyCalendar() {
   const empData = employees.find(emp => emp.id === currentUser.id);
   if (!empData) return;
 
-  document.getElementById('my-cal-label').textContent = `${year}년 ${month + 1}월 내 근무`;
+  document.getElementById('my-cal-label').textContent = `${year}년 ${month + 1}월`;
 
+  const first = formatDateString(year, month, 1);
+  const today = formatLocalDate(new Date());
+  const prefix = first.slice(0, 7);
+  showShiftBanner(empData, bannerDate.startsWith(prefix) ? bannerDate : today.startsWith(prefix) ? today : first);
   const container = document.getElementById('my-mini-calendar');
   container.innerHTML = '';
 
@@ -2661,8 +2725,11 @@ function renderMyCalendar() {
     `;
 
     el.dataset.date = dateStr;
+    el.classList.toggle('is-selected', dateStr === bannerDate);
+    el.dataset.shift = shift?.[0] || '';
     el.setAttribute('aria-label', `${month + 1}월 ${day}일${isToday ? ' 오늘' : ''} ${shift}${hasPersonalSchedule ? `, 개인 일정 ${personalSchedule}` : ''}`);
     el.addEventListener('click', () => {
+      showShiftBanner(empData, dateStr);
       if (typeof window.selectPersonalCalendarDate === 'function') {
         window.selectPersonalCalendarDate(dateStr, shift);
       }
@@ -2703,12 +2770,24 @@ function setMobileStaffScreen(screen) {
 }
 
 function setupMobileStaffNavigation() {
+  document.getElementById('mobile-profile').addEventListener('click', () => {
+    document.getElementById('btn-change-password').click();
+  });
+  document.getElementById('calendar-today').addEventListener('click', () => {
+    const now = new Date();
+    currentYear = now.getFullYear();
+    currentMonth = now.getMonth();
+    bannerDate = formatLocalDate(now);
+    syncDateAndRender();
+
+    document.getElementById('mobile-request-date')?.dispatchEvent(new Event('change'));
+  });
   const mobileBottomNav = document.getElementById('mobile-bottom-nav');
   if (mobileBottomNav) {
     // Delegate the event from the fixed nav so taps remain reliable after a native
     // WebView resumes, rotates, or restores its previous page state.
     mobileBottomNav.addEventListener('click', (event) => {
-      const button = event.target.closest('[data-mobile-screen]');
+      const button = event.target.closest('button[data-mobile-screen]');
       if (!button) return;
       event.preventDefault();
       setMobileStaffScreen(button.dataset.mobileScreen);
@@ -4601,7 +4680,7 @@ function syncDateAndRender() {
   renderRoster();
   
   if (currentUser) {
-    if (currentUser.role === 'staff') {
+    if (currentUser.role === 'staff' || document.body.classList.contains('staff-mobile-mode')) {
       renderMyPage();
     }
     if (isUserAdmin()) {

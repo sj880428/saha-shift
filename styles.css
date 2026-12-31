@@ -2710,3 +2710,50 @@ body .mini-calendar .mini-cal-holiday-name {
 .roster-guide .shift-guide { grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); word-break: keep-all; }
 #print-shift-notes .shift-guide { font-size: 7.5pt; line-height: 1.25; color: #000; }
 @media print { .roster-guide { display: none; } }
+
+/* Saha calendar */
+body .logo-section .logo-icon { background:none; box-shadow:none; width:40px; flex-basis:40px; }
+body .logo-icon svg { width:100%; height:auto; }
+#shift-banner { position:relative; overflow:hidden; padding:16px; border-radius:19px; margin-bottom:18px; }
+#shift-banner svg { position:absolute; height:100%; max-width:54%; right:0; bottom:0; }
+#shift-banner div { position:relative; width:58%; }
+#shift-banner small { font-size:12px; font-weight:600; }
+#shift-banner strong { display:block; font-size:23px; line-height:1.35; margin:3px 0; }
+#shift-banner span { font-size:13px; font-weight:550; }
+.personal-calendar-card .mobile-calendar-heading, body.staff-mobile-mode .personal-calendar-card .mobile-calendar-heading {
+  display:flex; gap:5px; align-items:center;
+}
+#my-cal-label { order:-1; margin-right:auto!important; font-size:clamp(16px,5vw,21px)!important; font-weight:750!important; }
+#calendar-today { background:#e3f4eb; border:none; color:#086750; border-radius:18px; padding:7px 11px; font-weight:650; cursor:pointer; }
+body.staff-mobile-mode .personal-calendar-card .mobile-month-button { width:32px; height:32px; font-size:21px; color:#086750; }
+#my-mini-calendar { gap:0; }
+#my-mini-calendar .mini-cal-header { font-size:12px; padding-bottom:10px; }
+#my-mini-calendar .mini-cal-day {
+  background:transparent; border-radius:0; border:0; border-top:1px solid var(--border-color);
+  height:clamp(58px,8vh,78px)!important; font-size:14px!important; grid-template-rows:22px 20px 12px auto;
+  padding:3px 0!important;
+}
+#my-mini-calendar:has(.personal-schedule-preview) .mini-cal-day { height:88px!important; }
+#my-mini-calendar .personal-calendar-day.is-selected { background:#eaf5ed; border-radius:10px; box-shadow:none; color:#174138; }
+#my-mini-calendar .is-today { box-shadow:inset 0 0 0 1px #13795b; border-radius:10px; }
+#my-mini-calendar .is-selected .mini-cal-day-num { background:#086750; color:white; width:22px; height:22px; border-radius:50%; line-height:22px; }
+#my-mini-calendar .badge { background:none!important; font-size:13px; width:auto; min-width:0; height:auto; min-height:0; }
+#my-mini-calendar [data-shift="주"] .badge { color:#1861b8!important; }
+#my-mini-calendar [data-shift="조"] .badge { color:#067561!important; }
+#my-mini-calendar [data-shift="야"] .badge { color:#6544c5!important; }
+#my-mini-calendar [data-shift="당"] .badge { color:#ac5105!important; }
+#my-mini-calendar [data-shift="휴"] .badge { color:#778580!important; }
+#my-mini-calendar [data-shift="연"] .badge { color:#c43555!important; }
+#my-mini-calendar .overtime-label-prefix, #my-mini-calendar .overtime-label-suffix { margin:0; font-size:12px; }
+@media(max-width:768px){
+  body.staff-mobile-mode { --primary-color:#086750; }
+  body.staff-mobile-mode .brand-tail, body.staff-mobile-mode #btn-change-password {display:none!important}
+  body.staff-mobile-mode #header-user-info { background:none!important; border:0!important; padding:0!important; }
+  body.staff-mobile-mode .personal-calendar-card { padding:12px!important; min-width:0!important; border:0; box-shadow:none; }
+  body.staff-mobile-mode[data-mobile-screen="mine"] #screen-main { padding:4px!important; }
+  body.staff-mobile-mode #mobile-bottom-nav { grid-template-columns:repeat(4,minmax(0,1fr)); box-shadow:0 -2px 10px #143b3410; }
+  body.staff-mobile-mode #mobile-bottom-nav.has-admin-approval { grid-template-columns:repeat(5,minmax(0,1fr)); }
+  .mobile-bottom-nav .mobile-bottom-nav-btn { padding:0; font-size:11px; white-space:nowrap; }
+  .mobile-bottom-nav-btn svg { display:block; margin:0 auto 5px; width:21px; height:21px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linejoin:round; stroke-linecap:round; pointer-events:none; }
+  .mobile-bottom-nav .mobile-bottom-nav-btn.active { color:#086750; background:#eaf5ed; }
+}
