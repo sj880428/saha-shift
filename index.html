@@ -13,14 +13,37 @@
   <link rel="icon" href="app-icon.png?v=20260907_1" type="image/png">
   <link rel="apple-touch-icon" href="app-icon.png?v=20260907_1">
   <title>사하의집 근무계획 - 연가 및 시간외 관리</title>
-  <link rel="stylesheet" href="styles.css?v=202701_d2">
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="stylesheet" href="styles.css?v=202701_d4">
 </head>
 <body>
 
   <div id="app-loading-screen" class="app-loading-screen" role="status" aria-live="polite" aria-label="근무표를 불러오는 중">
     <img src="assets/app-loading-screen.png" alt="" aria-hidden="true">
     <p>근무표를 불러오고 있어요</p>
+    <div class="pc-welcome" aria-hidden="true">
+    <div class="copy">
+    <svg class="brand" viewBox="0 0 60 22" aria-hidden="true"><path fill="#f49a52" d="M0 1h18v20H0z"/><circle cx="18" cy="11" r="10" fill="#ffda30"/><path fill="#ee7036" d="M18 1a10 10 0 0 0 0 20z"/><path fill="#8bca94" d="M37 1v20h23z"/><path fill="#aec815" d="M28 1v20h23z"/><path fill="#64a100" d="M37 9v12h14z"/></svg>
+    <div class="welcome-title">사하의집 근무표</div><p>근무표를 불러오고 있어요</p><div class="track"></div></div>
+    <svg class="land" viewBox="0 0 1440 600" preserveAspectRatio="none" aria-hidden="true">
+    <defs>
+    <g id="pine"><rect width="8" height="43" x="-4" y="-40" rx="3" fill="#77513a"/><path d="M0-155L-30-79H-18L-43-22H43L18-79H30Z" fill="currentColor"/><path d="M0-155L-30-79H-18L-43-22H0Z" fill="#fff" opacity=".15"/></g>
+    <path id="fluff" d="M0 0Q-7-17 13-19C16-43 43-49 56-31C72-39 85-28 85-17Q104-17 103 0Z" fill="white"/>
+    </defs>
+    <circle cx="1100" cy="270" r="118" fill="#ffdf83" opacity=".3"/><circle cx="1100" cy="270" r="84" fill="#ffb948"/>
+    <g class="cloud"><use href="#fluff" transform="translate(1130 252) scale(1.45)"/><use href="#fluff" transform="translate(180 134) scale(1.7)"/><use href="#fluff" transform="translate(378 222) scale(.84)"/></g>
+    <path d="M310 265q15-3 24 10 6-15 22-15m-6-28q10-3 17 6 4-9 14-10m512 26q13-3 19 9 5-11 17-12" fill="none" stroke="#467964" stroke-width="4" stroke-linecap="round"/>
+    <path fill="#bddfc3" d="M0 290Q140 240 425 377T970 364Q1210 229 1440 313V600H0Z"/>
+    <path fill="#8bc8a4" d="M0 348Q303 280 686 428T1440 312V600H0Z"/>
+    <path fill="#52a783" d="M0 420Q234 334 506 455T1070 452L1440 390V600H0Z"/>
+    <use href="#pine" transform="translate(1220 453) scale(1.24)" color="#27795b"/><use href="#pine" transform="translate(1284 446) scale(.75)" color="#358568"/>
+    <path d="M980 457V364L1058 296 1136 364V457Z" fill="#fff8df"/><path d="M1136 364L1058 296H1120L1195 364V457H1136Z" fill="#f3d8a3"/>
+    <path d="M960 371L1058 280H1129L1211 371H1128L1058 306 985 371Z" fill="#e56d38"/><path d="M1058 280L1152 371H1128L1058 306 985 371H960Z" fill="#ff934f"/>
+    <g fill="#519787"><path d="M1000 385h25v30h-25zm91 0h25v30h-25zm65 0h20v30h-20z"/><circle cx="1058" cy="348" r="12"/></g><path d="M1041 456V392a17 17 0 0 1 34 0V456Z" fill="#a85730"/>
+    <path fill="#30916b" d="M250 600Q787 396 1169 447Q1340 456 1440 401V600Z"/>
+    <path fill="#ffecbe" d="M1041 438Q801 480 953 517T810 600H994Q1135 544 994 507T1075 438Z"/>
+    <use href="#pine" transform="translate(896 460) scale(.75)" color="#207457"/><use href="#pine" transform="translate(175 508) scale(1.4)" color="#166f56"/><use href="#pine" transform="translate(257 515)" color="#277858"/>
+    <path fill="#13684f" d="M0 460Q330 420 650 600H0ZM1090 600Q1300 462 1440 490V600Z"/>
+    </svg></div>
   </div>
 
   <!-- Header Section -->
@@ -1110,6 +1133,7 @@
     </table>
   </div>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <script src="auth-service.js?v=20260814_3"></script>
   <script src="app.js?v=202701_d2"></script>
