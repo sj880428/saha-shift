@@ -1,4 +1,4 @@
-const CACHE_NAME = 'saha-shift-v202701-d2';
+const CACHE_NAME = 'saha-shift-v202701-d3';
 const APP_SHELL = [
   './',
   './index.html',
