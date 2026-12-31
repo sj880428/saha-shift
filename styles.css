@@ -2617,3 +2617,96 @@ tr.my-roster-row td {
     visibility: hidden !important;
   }
 }
+
+#change-login-current { overflow-wrap: anywhere; }
+#password-change-overlay .dialog-content,
+#change-login-id-overlay .dialog-content {
+  max-height: 90dvh;
+  overflow-y: auto;
+}
+#password-change-overlay [hidden] { display: none !important; }
+#profile-summary { font-size: .875rem; color: var(--text-main); }
+.profile-person { display:flex; align-items:center; gap: .85rem; }
+#profile-avatar {
+  display:grid; place-items:center; flex:0 0 3rem; height:3rem;
+  border-radius:50%; background:#eef2ff; color:var(--primary-color);
+  font-weight:700; font-size:1.25rem;
+}
+#profile-name { font-size:1.1rem; overflow-wrap:anywhere; }
+#profile-hall, #profile-summary dt, .profile-note { color:var(--text-muted); }
+.profile-details { margin:1.25rem 0; border-top:1px solid var(--border-color); padding-top:.65rem; }
+.profile-details div { display:flex; justify-content:space-between; gap:.5rem; padding:.35rem 0; }
+.profile-details dt { flex:none; }
+.profile-details dd { overflow-wrap:anywhere; text-align:right; font-weight:600; }
+.profile-leave {
+  display:grid; grid-template-columns: repeat(3,minmax(0,1fr)); padding:1rem 0;
+  background:var(--bg-color); border-radius:.85rem; text-align:center;
+}
+.profile-leave div + div { border-left:1px solid var(--border-color); }
+.profile-leave dt { font-size:.77rem; }
+.profile-leave dd { font-size:1.15rem; font-weight:700; margin-top:.2rem; }
+#profile-left { color:var(--primary-color); }
+.profile-note { margin:.8rem 0 1.25rem; font-size:.77rem; line-height:1.6; word-break:keep-all; }
+.profile-actions { display:grid; grid-template-columns:1fr 1fr; gap:.6rem; }
+.profile-actions button { padding:.65rem .2rem; min-height:44px; font-size:.86rem; }
+#password-change-close { min-width:2rem; min-height:2rem; }
+@media (max-width: 420px) {
+  #password-change-overlay .dialog-content { padding:1.25rem; }
+}
+
+/* Reserve the same rows whether a day has a holiday label or a personal note. */
+.mini-calendar { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+body .mini-calendar .personal-calendar-day,
+body.staff-mobile-mode .mini-calendar .mobile-request-calendar-day {
+  display: grid;
+  grid-template-rows: 16px 26px 12px minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+  place-items: center;
+  align-content: start;
+  height: 92px !important;
+  padding: 4px 0 !important;
+  gap: 0;
+  min-width: 0;
+}
+body.staff-mobile-mode .mini-calendar .mobile-request-calendar-day {
+  grid-template-rows: 16px 24px 12px;
+  height: 60px !important;
+}
+.mini-calendar .mini-cal-day-num { line-height: 16px; }
+.mini-calendar .personal-calendar-day > div { margin-top: 0 !important; }
+body .mini-calendar .mini-cal-holiday-name {
+  display: block;
+  grid-row: 3;
+  width: 100%;
+  margin: 0;
+  font-size: 9px;
+  font-weight: 600;
+  line-height: 12px;
+  color: #dc3636;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mini-calendar .personal-schedule-preview { grid-row: 4; align-self: start; margin-top: 2px; }
+.roster-heading { display: grid; justify-items: center; line-height: 1.25; }
+.roster-table .roster-heading > span { font-size: .75rem; font-weight: normal; }
+.roster-heading .holiday-label, .mobile-roster-date-col .holiday-label {
+  height: 11px;
+  line-height: 11px;
+  font-size: 8px;
+  font-weight: 600;
+  margin-top: 1px;
+}
+.print-master-table .roster-heading .holiday-label {
+  font-size: 6px;
+  line-height: 7px;
+  height: 7px;
+  letter-spacing: -.3px;
+}
+.roster-guide { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border-color); font-size: .8rem; line-height: 1.8; }
+.shift-guide { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; text-align: left; }
+.shift-guide strong { display: block; }
+.roster-guide strong { color: var(--primary-color); margin-bottom: .25rem; }
+.roster-guide .shift-guide { grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); word-break: keep-all; }
+#print-shift-notes .shift-guide { font-size: 7.5pt; line-height: 1.25; color: #000; }
+@media print { .roster-guide { display: none; } }

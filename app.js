@@ -113,44 +113,19 @@ function calculateTotalLeave(joinYearMonth) {
   }
 }
 
-// Development-only seed data. Real employee information must live only in the database.
-const INITIAL_EMPLOYEES = [
-  // Girincho Living Hall (6 staff)
-  { id: 'emp_g1', name: '황정임', phoneLast4: '1001', hall: 'girincho', role: 'staff', shiftGroup: 1, joinYearMonth: '2020-03', totalLeave: 17, remainingLeave: 17, usedLeave: 0 },
-  { id: 'emp_g2', name: '전영순', phoneLast4: '1002', hall: 'girincho', role: 'staff', shiftGroup: 2, joinYearMonth: '2021-05', totalLeave: 17, remainingLeave: 17, usedLeave: 0 },
-  { id: 'emp_g3', name: '백승진', phoneLast4: '1003', hall: 'girincho', role: 'staff', shiftGroup: 3, joinYearMonth: '2022-07', totalLeave: 16, remainingLeave: 16, usedLeave: 0 },
-  { id: 'emp_g4', name: '박기태', phoneLast4: '1004', hall: 'girincho', role: 'staff', shiftGroup: 4, joinYearMonth: '2023-09', totalLeave: 16, remainingLeave: 16, usedLeave: 0 },
-  { id: 'emp_g5', name: '허수영', phoneLast4: '1005', hall: 'girincho', role: 'staff', shiftGroup: 5, joinYearMonth: '2024-11', totalLeave: 15, remainingLeave: 15, usedLeave: 0 },
-  { id: 'emp_g6', name: '김명수', phoneLast4: '1006', hall: 'girincho', role: 'staff', shiftGroup: 6, joinYearMonth: '2025-05', totalLeave: 15, remainingLeave: 15, usedLeave: 0 },
-  
-  // Mulbongseon Living Hall (6 staff; one employee per group)
-  { id: 'emp_m1', name: '정두리', phoneLast4: '2001', hall: 'mulbongseon', role: 'staff', shiftGroup: 1, joinYearMonth: '2019-01', totalLeave: 18, remainingLeave: 18, usedLeave: 0 },
-  { id: 'emp_m2', name: '권미선', phoneLast4: '2002', hall: 'mulbongseon', role: 'staff', shiftGroup: 2, joinYearMonth: '2021-08', totalLeave: 17, remainingLeave: 17, usedLeave: 0 },
-  { id: 'emp_m3', name: '이종숙', phoneLast4: '2003', hall: 'mulbongseon', role: 'staff', shiftGroup: 3, joinYearMonth: '2022-10', totalLeave: 16, remainingLeave: 16, usedLeave: 0 },
-  { id: 'emp_m4', name: '김순이', phoneLast4: '2004', hall: 'mulbongseon', role: 'staff', shiftGroup: 4, joinYearMonth: '2023-12', totalLeave: 16, remainingLeave: 16, usedLeave: 0 },
-  { id: 'emp_m5', name: '임미정', phoneLast4: '2005', hall: 'mulbongseon', role: 'staff', shiftGroup: 5, joinYearMonth: '2024-06', totalLeave: 15, remainingLeave: 15, usedLeave: 0 },
-  { id: 'emp_m6', name: '이윤정', phoneLast4: '2006', hall: 'mulbongseon', role: 'staff', shiftGroup: 6, joinYearMonth: '2025-02', totalLeave: 15, remainingLeave: 15, usedLeave: 0 },
-  
-  // Managers (2 Team Leaders + 1 System Admin)
-  { id: 'mgr_g', name: '정경숙', username: null, hall: 'girincho', role: 'manager', joinYearMonth: '2020-01', totalLeave: 17, remainingLeave: 17, usedLeave: 0 },
-  { id: 'mgr_m', name: '변은주', username: null, hall: 'mulbongseon', role: 'manager', joinYearMonth: '2019-03', totalLeave: 18, remainingLeave: 18, usedLeave: 0 },
-  { id: 'mgr_admin', name: '시스템 관리자', username: null, hall: 'all', role: 'manager' }
-];
-
-const INITIAL_LEAVE_REQUESTS = [];
-
-// Seed manual shift exceptions from screenshot
-const INITIAL_SHIFT_MODIFICATIONS = [
-  // Girincho manager July 2026 exceptions
-  { employeeId: 'mgr_g', date: '2026-07-03', shift: '야간' },
-  { employeeId: 'mgr_g', date: '2026-07-24', shift: '야간' },
-  
-  // Mulbongseon manager July 2026 exceptions
-  { employeeId: 'mgr_m', date: '2026-07-10', shift: '야간' },
-  { employeeId: 'mgr_m', date: '2026-07-25', shift: '주간' },
-  { employeeId: 'mgr_m', date: '2026-07-27', shift: '휴무' },
-  { employeeId: 'mgr_m', date: '2026-07-31', shift: '야간' }
-];
+// Synthetic preview only. Never seed production from sample records.
+function previewEmployees() {
+  return ['girincho', 'mulbongseon'].flatMap((hall, i) => {
+    const prefix = i ? 'm' : 'g';
+    const numbers = i ? [1,3,4,5,6,7] : [1,2,3,4,5,6];
+    const staff = numbers.map((n, j) => ({
+      id: 'emp_' + prefix + n, hall, role: 'staff', shiftGroup: j + 1,
+      name: '직원' + (6*i+j+1), joinYearMonth: '2020-03',
+      totalLeave: 17, remainingLeave: 17, usedLeave: 0
+    }));
+    return [...staff, { id: 'mgr_' + prefix, role: 'manager', hall, name: '팀장' + (i+1) }];
+  });
+}
 
 // LocalStorage self-healing loaders
 function safeGetLocalStorageArray(key, fallback = []) {
@@ -313,9 +288,6 @@ function safeGetSessionStorageObject(key, defaultValue) {
   }
 }
 
-// 1. Initial Data Seed (Only used for database initialization when empty)
-const initialNamesStr = INITIAL_EMPLOYEES.map(e => e.name).sort().join(',');
-
 // Load State from Supabase Server (Async)
 async function loadStateFromServer(options = {}) {
   try {
@@ -329,16 +301,7 @@ async function loadStateFromServer(options = {}) {
     if (empErr) throw empErr;
     empData = Array.isArray(empData) ? empData : [];
 
-    // If database is completely empty, initialize it with seed data
-    if (!empData || empData.length === 0) {
-      const confirmInit = confirm("Supabase 데이터베이스에 등록된 근무자 데이터가 없습니다.\n기본 초기 데이터를 서버에 자동 등록하시겠습니까?");
-      if (confirmInit) {
-        await initializeDatabaseIfEmpty();
-        alert("초기 데이터 등록이 완료되었습니다. 페이지가 새로고침됩니다.");
-        location.reload();
-      }
-      return false;
-    }
+    if (!empData.length) throw new Error('직원 정보를 불러오지 못했습니다. 관리자에게 문의해 주세요.');
 
     // 2. Fetch only the request details this user may see. The RPC hides other staff's reasons.
     let { data: leaveData, error: leaveErr } = await getDB().rpc('get_visible_leave_requests');
@@ -442,63 +405,6 @@ async function loadStateFromServer(options = {}) {
   }
 }
 
-// Initialize Supabase database with default seed data
-async function initializeDatabaseIfEmpty() {
-  console.log("Initializing Supabase database with default seed data...");
-  try {
-    // 1. Insert Employees
-    const dbEmps = INITIAL_EMPLOYEES.map(e => ({
-      id: e.id,
-      name: e.name,
-      login_id: e.loginId || null,
-      auth_user_id: e.authUserId || null,
-      hall: e.hall,
-      role: e.role,
-      shift_group: e.shiftGroup || null,
-      join_year_month: e.joinYearMonth || null,
-      total_leave: e.totalLeave || 15,
-      remaining_leave: e.remainingLeave || 15,
-      used_leave: e.usedLeave || 0
-    }));
-    const { error: empErr } = await getDB().from('employees').insert(dbEmps);
-    if (empErr) throw empErr;
-
-    // 2. Insert Leave Requests
-    const dbLeaves = INITIAL_LEAVE_REQUESTS.map(l => ({
-      id: l.id,
-      group_id: l.groupId || null,
-      employee_id: l.employeeId,
-      employee_name: l.employeeName,
-      hall: l.hall,
-      date: l.date,
-      leave_type: l.reason || '연가',
-      reason: l.reason || '연가 신청',
-      status: l.status || 'approved'
-    }));
-    const { error: leaveErr } = await getDB().from('leave_requests').insert(dbLeaves);
-    if (leaveErr) throw leaveErr;
-
-    // 3. Insert Shift Modifications
-    const dbMods = INITIAL_SHIFT_MODIFICATIONS.map(m => ({
-      id: `mod_${Date.now()}_${Math.random().toString(36).substr(2, 5)}`,
-      employee_id: m.employeeId,
-      date: m.date,
-      shift: m.shift,
-      ot_morning: m.otMorning || 0,
-      ot_afternoon: m.otAfternoon || 0
-    }));
-    const { error: modErr } = await getDB().from('shift_modifications').insert(dbMods);
-    if (modErr) throw modErr;
-
-    console.log("Database initialized successfully!");
-    await loadStateFromServer();
-  } catch (err) {
-    console.error("Failed to initialize database:", err);
-    alert("서버 데이터베이스 초기화 중 오류가 발생했습니다:\n" + (err.message || err.details || JSON.stringify(err)));
-    throw err;
-  }
-}
-
 // Display settings (Defaults to current system date)
 const todayDate = new Date();
 let currentYear = todayDate.getFullYear();
@@ -520,9 +426,7 @@ async function saveState() {
     const dbEmps = employees.map(e => ({
       id: e.id,
       name: e.name,
-      username: e.username,
-      login_id: e.loginId || null,
-      auth_user_id: e.authUserId || null,
+      // Schedule saves must not overwrite login changes from another device.
       hall: e.hall,
       role: e.role,
       shift_group: e.shiftGroup,
@@ -823,6 +727,7 @@ function getOvertimeCellHtml(employee, dateStr, type) {
   if (leaveReq) return '';
 
   const shift = calculateShift(employee, dateStr);
+  const plan = planDay(employee, dateStr);
   const isOffDay = (shift === '휴무' || shift === '휴' || shift === '휴무(대기)');
 
   // If it is an off-day (휴무), regardless of morning/afternoon, we sum all hours and display them on the right (afternoon).
@@ -841,7 +746,7 @@ function getOvertimeCellHtml(employee, dateStr, type) {
     } else {
       // Sum approved overtime for both morning and afternoon
       const approved = overtimeRequests.filter(req => req && req.employeeId === employee.id && req.date === dateStr && req.status === 'approved');
-      displayHours = approved.reduce((sum, r) => sum + parseInt(r.hours || 0), 0);
+      displayHours = (plan?.shift === shift ? plan.after : 0) + approved.reduce((sum, r) => sum + parseInt(r.hours || 0), 0);
       
       // Sum pending overtime for both morning and afternoon
       const pending = overtimeRequests.filter(req => req && req.employeeId === employee.id && req.date === dateStr && req.status === 'pending');
@@ -879,12 +784,15 @@ function getOvertimeCellHtml(employee, dateStr, type) {
       }
     }
   } else {
-    // Calculate base shift overtime for afternoon
-    if (type === 'afternoon') {
-      if (shift === '당직') displayHours = 3;
-      else if (shift === '야간') displayHours = 4;
+    if (plan?.shift === shift) {
+      displayHours = type === 'morning' ? plan.before : plan.after;
+      if (type === 'afternoon' && plan.early) {
+        return '<span class="overtime-label-suffix" style="white-space:nowrap;letter-spacing:-0.06em">/-' + plan.early + '</span>';
+      }
+    } else if (type === 'afternoon') {
+      displayHours = baseHours(shift, dateStr);
     }
-    
+
     // Add approved extra overtime
     const approved = overtimeRequests.filter(req => req && req.employeeId === employee.id && req.date === dateStr && req.status === 'approved' && req.timeOfDay === type);
     displayHours += approved.reduce((sum, r) => sum + parseInt(r.hours || 0), 0);
@@ -899,9 +807,9 @@ function getOvertimeCellHtml(employee, dateStr, type) {
   
   if (displayHours !== 0) {
     let showSolid = true;
-    if (type === 'afternoon' && !isOverridden) {
+    if (type === 'afternoon' && !isOverridden && plan?.shift !== shift) {
       const shift = calculateShift(employee, dateStr);
-      let baseOt = (shift === '당직') ? 3 : (shift === '야간' ? 4 : 0);
+      let baseOt = baseHours(shift, dateStr);
       if (displayHours === baseOt) showSolid = false;
     }
     if (showSolid) {
@@ -964,14 +872,11 @@ function getOvertimeHoursWithMods(employee, dateStr, mods, excludeRequestId = nu
     } else {
       // Default to base overtime of the modified shift!
       const modifiedShift = modification.shift || calculateShift(employee, dateStr);
-      if (modifiedShift === '당직') afternoonOt = 3;
-      else if (modifiedShift === '야간') afternoonOt = 4;
+      afternoonOt = baseHours(modifiedShift, dateStr);
     }
   } else {
     const shift = calculateShift(employee, dateStr);
-    let baseOt = 0;
-    if (shift === '당직') baseOt = 3;
-    else if (shift === '야간') baseOt = 4;
+    const baseOt = baseHours(shift, dateStr);
     
     const approvedOtAfternoon = overtimeRequests.filter(req => 
       req && 
@@ -984,15 +889,17 @@ function getOvertimeHoursWithMods(employee, dateStr, mods, excludeRequestId = nu
     afternoonOt = baseOt + approvedOtAfternoon.reduce((sum, r) => sum + parseInt(r.hours || 0), 0);
   }
 
-  return morningOt + afternoonOt;
+  const day = !modification && planDay(employee, dateStr);
+  const extra = day && day.shift === calculateShift(employee, dateStr) ? day.before + day.after : 0;
+  return morningOt + afternoonOt + extra;
 }
 
-// Calculate individual day overtime hours (includes base shifts: 당직=3, 야간=4)
+// Calculate daily overtime including the shift's base hours.
 function getOvertimeHours(employee, dateStr) {
   return getOvertimeHoursWithMods(employee, dateStr, shiftModifications);
 }
 
-// Custom approved display hours on calendar cells (Excludes standard 당직 3h / 야간 4h)
+// Approved hours excluding the shift's base hours.
 function getDisplayOvertimeMorning(employee, dateStr) {
   if (employee.id === 'mgr_admin') return 0;
   
@@ -1019,9 +926,7 @@ function getDisplayOvertimeAfternoon(employee, dateStr) {
   // If there is a manual override, check if it differs from the standard base shift overtime
   if (modification && modification.otAfternoon !== undefined && modification.otAfternoon !== null && modification.otAfternoon !== '') {
     const shift = modification.shift;
-    let baseOt = 0;
-    if (shift === '당직') baseOt = 3;
-    else if (shift === '야간') baseOt = 4;
+    const baseOt = baseHours(shift, dateStr);
     
     const manualVal = parseInt(modification.otAfternoon || 0);
     return manualVal !== baseOt ? manualVal : 0;
@@ -1061,31 +966,77 @@ function calculateShift(employee, dateStr) {
   );
   if (modification) return modification.shift;
 
-  // 3. Special shift schedule logic for Team Leaders
-  if (employee.role === 'manager') {
-    const d = parseLocalDate(dateStr);
-    const day = d.getDay();
-    // Default Weekdays: 주간, Weekends: 휴무
-    return (day === 0 || day === 6) ? '휴무' : '주간';
+  return calculateDefaultCycleShift(employee, dateStr);
+}
+
+// January 2027 source plan. Key by employee ID, never by login or row number.
+const januaryPlan = {
+  emp_g1: '야 휴 휴 주/-2 조1 당 야 휴 휴 주1 조2 당 야 휴 휴 연가 조 당 야 휴 휴 주1 조 당 야 휴 휴 주1 조 당 야'.split(' '),
+  emp_g2: '주 조2 당 야 휴 휴 주 조2 당 야 휴 휴 연가 조2 당 야 휴 휴 연가 조2 당 야 휴 휴 주 조2 당 야 휴 휴 주'.split(' '),
+  emp_g3: '휴 당 야 휴 휴 2주 조 당 야 휴 휴 2주 조2 당 야 휴 휴 2주 조2 당 야 휴 휴 주 조 당 야 휴 휴 연가 조'.split(' '),
+  emp_g4: '휴 휴 연가 조 당 야 휴 휴 2주 조2 당1 야 휴 휴 주 조2 당 야 휴2 휴 주 조 당 야 휴 휴 주 조 당1 야 휴'.split(' '),
+  emp_g5: '휴 주 조2 당1 야 휴 휴 1주1 연가 연가 야 휴 휴 1주1 조 당 야 휴 휴 1주1 조 당1 야 휴 휴 1주 조 당1 야 휴 휴'.split(' '),
+  emp_g6: '당 야 휴 휴 주/-1 조2 당 야 휴 휴 연가 연가 당 야 휴 휴 주 조2 당 야 휴 휴 주 조2 당 야 휴 휴 주 조2 당'.split(' '),
+  emp_m1: '야 휴 휴 주/-2 조2 당 야 휴 휴 주 조2 당 야 휴 휴 주 조2 당 야 휴 휴 연가 조 당 야 휴 휴 연가 조 당 야'.split(' '),
+  emp_m4: '휴 조2 당 야 휴 휴 주 조2 당 야 휴 휴 주 조2 당 야 휴 휴 주 조2 당 야 휴 휴 2주 조 당 야 휴 휴 주'.split(' '),
+  emp_m3: '주 당 야 휴 휴 주 조2 당 야 휴 휴 주 조2 당 야 휴 휴 주 조2 당 야 휴2 휴 주 연가 당 야 휴 휴 주 조2'.split(' '),
+  emp_m5: '휴 휴 주 조2 당 야 휴2 휴 주 조2 당 야 휴 휴 주 조2 연가 야 휴 휴 주 조2 당 야 휴 휴 주 조2 당 야 휴'.split(' '),
+  emp_m6: '휴 주 조2 당 야 휴 휴 연가 조2 당 야 휴 휴 주 조2 당 야 휴 휴 연가 조2 당 야 휴 휴 주 조2 당 야 휴 휴'.split(' '),
+  emp_m7: '당 야 휴 휴 주/-1 조 당 야 휴 휴 주 조2 당 야 휴 휴 2주 조2 당 야 휴 휴 주 조2 당 야 휴 휴 주 조 당'.split(' '),
+  mgr_g: '휴 휴 주 1주 당1 야 휴 휴 1주 주 당1 야 휴 휴 1주 주 당1 야 휴 휴 1주 주 당1 야 휴 휴 1주 주 당1 야 휴'.split(' '),
+  mgr_m: '휴 야 휴 휴 1주 1주 당1 야 휴 휴 연가 연가 연가 야 휴 휴 1주 1주 당1 야 휴 휴 1주 1주 당1 야 휴 휴 1주 1주 당1'.split(' '),
+};
+const newCycle = ['주간', '조기', '당직', '야간', '휴무', '휴무'];
+const groupPhase = [null, 3, 0, 1, 4, 5, 2];
+const leaderPhase = { mgr_g: 4, mgr_m: 2 };
+const shiftNames = { 주: '주간', 조: '조기', 당: '당직', 야: '야간', 휴: '휴무', 연가: '연가' };
+
+function rosterGroup(employee, dateStr) {
+  if (dateStr >= '2027-01-01') {
+    if (employee.id === 'emp_m4' && employee.shiftGroup === 3) return 2;
+    if (employee.id === 'emp_m3' && employee.shiftGroup === 2) return 3;
   }
+  return employee.shiftGroup;
+}
 
-  // 4. Calculate staff rotational shift based on shiftGroup (1조 ~ 6조)
-  const dateObj = parseLocalDate(dateStr);
-  const timeDiff = dateObj.getTime() - ANCHOR_DATE.getTime();
-  const daysDiff = Math.floor(timeDiff / (1000 * 60 * 60 * 24));
-  
-  const group = employee.shiftGroup || 1;
-  const startOffset = GROUP_OFFSETS[group];
-  
-  // Modulo index
-  let index = (daysDiff + startOffset) % 6;
-  if (index < 0) index += 6;
+function rosterMonth(year, month) {
+  const first = formatDateString(year, month, 1);
+  return employees.map(emp => ({ ...emp, shiftGroup: rosterGroup(emp, first) }));
+}
 
-  return SHIFT_CYCLE[index];
+function planDay(employee, dateStr) {
+  if (!dateStr.startsWith('2027-01-')) return null;
+  const token = januaryPlan[employee.id]?.[Number(dateStr.slice(-2)) - 1];
+  if (!token) return null;
+  const [, before, code, after, early] = token.match(/^(\d?)(연가|[주조당야휴])(\d?)(?:\/-(\d))?$/);
+  return { shift: shiftNames[code], before: Number(before), after: Number(after), early: Number(early || 0) };
+}
+
+function baseHours(shift, dateStr) {
+  if (shift === '당직') return dateStr >= '2027-01-01' ? 2 : 3;
+  return shift === '야간' ? 4 : 0;
+}
+
+function assignedHours(employee, dateStr, shift) {
+  const mod = shiftModifications.find(m => m.employeeId === employee.id && m.date === dateStr);
+  if (mod) return Number(mod.otMorning || 0) + Number(mod.otAfternoon ?? baseHours(shift, dateStr));
+  const day = planDay(employee, dateStr);
+  return baseHours(shift, dateStr) + (day?.shift === shift ? day.before + day.after : 0);
 }
 
 // Calculate default cycle shift for a specific employee on a specific date string (before leaves or modifications)
 function calculateDefaultCycleShift(employee, dateStr) {
+  if (dateStr >= '2027-01-01' && employee.hall !== 'all') {
+    const day = planDay(employee, dateStr);
+    if (day) return day.shift;
+    const leader = employee.role === 'manager';
+    const phase = leader ? leaderPhase[employee.id] : groupPhase[rosterGroup(employee, dateStr)];
+    if (phase != null) {
+      const elapsed = (Date.parse(dateStr) - Date.UTC(2027, 0, 1)) / 86400000;
+      const shift = newCycle[(elapsed + phase) % 6];
+      return leader && shift === '조기' ? '주간' : shift;
+    }
+  }
   if (employee.id === 'mgr_admin') return '';
   
   if (employee.role === 'manager') {
@@ -1138,11 +1089,12 @@ async function initApp() {
   // Local visual preview only. This never reads or writes the live Supabase project.
   isPreviewMode = new URLSearchParams(window.location.search).get('preview') === '1';
   if (isPreviewMode) {
-    employees = INITIAL_EMPLOYEES.map((employee) => ({ ...employee }));
+    employees = previewEmployees();
     leaveRequests = [];
     overtimeRequests = [];
-    shiftModifications = INITIAL_SHIFT_MODIFICATIONS.map((item) => ({ ...item }));
+    shiftModifications = [];
     currentUser = employees.find((employee) => employee.id === 'emp_g1') || null;
+    if (currentUser) currentUser.loginId = '1001';
   }
   
   // Render the shell first. Private schedule data is loaded only after Auth confirms a session.
@@ -1275,6 +1227,7 @@ let realtimeTimeout = null;
 let stateRefreshPromise = null;
 
 function renderAuthenticatedViews() {
+  if (document.getElementById("password-change-overlay").classList.contains("active")) renderMyProfile();
   updateLoginUI();
   renderRoster();
   updateNoticeBanner();
@@ -1520,6 +1473,10 @@ function setupEventListeners() {
     const scheduledShift = shiftModification
       ? shiftModification.shift
       : calculateDefaultCycleShift(employee, dateStr);
+    if (!editingRequestId && scheduledShift === '연가') {
+      alert('이미 근무표에 연가로 지정된 날짜입니다.');
+      return;
+    }
     if (scheduledShift === '휴무' || scheduledShift === '휴' || scheduledShift === '휴무(대기)') {
       alert('휴무라 연가 사용이 어렵습니다.');
       return;
@@ -1680,7 +1637,7 @@ function setupEventListeners() {
 
     // 1. Daily Overtime limit check (Max 4 hours total per day including automatic shifts)
     const shift = calculateShift(employee, dateStr);
-    const baseOt = (shift === '당직') ? 3 : (shift === '야간' ? 4 : 0);
+    const baseOt = assignedHours(employee, dateStr, shift);
     
     // Sum existing approved extra overtime on that day
     const approvedOtReq = overtimeRequests.filter(r => r.employeeId === employee.id && r.date === dateStr && r.status === 'approved' && r.id !== editingRequestId);
@@ -1850,19 +1807,39 @@ function setupEventListeners() {
 
   const passwordOverlay = document.getElementById('password-change-overlay');
   const openPasswordButton = document.getElementById('btn-change-password');
+  const passwordForm = document.getElementById('password-change-form');
+  const showPasswordForm = (editing) => {
+    passwordForm.reset();
+    passwordForm.hidden = !editing;
+    document.getElementById('profile-summary').hidden = editing;
+    document.getElementById('profile-title').textContent = editing ? '비밀번호 변경' : '내 정보';
+    passwordOverlay.querySelector('.dialog-content').scrollTop = 0;
+  };
   const closePasswordDialog = () => {
     passwordOverlay.classList.remove('active');
-    document.getElementById('password-change-form').reset();
+    passwordOverlay.inert = true;
+    passwordForm.reset();
   };
-
   openPasswordButton.addEventListener('click', () => {
     if (!currentUser) return;
-    document.getElementById('password-change-form').reset();
+    renderMyProfile();
+    showPasswordForm(false);
+    passwordOverlay.inert = false;
     passwordOverlay.classList.add('active');
+    document.getElementById('password-change-close').focus();
+  });
+  document.getElementById('edit-my-login').addEventListener('click', () => {
+    if (!currentUser) return;
+    closePasswordDialog();
+    window.openChangeLoginIdModal(currentUser.id);
+  });
+  document.getElementById('edit-my-password').addEventListener('click', () => {
+    showPasswordForm(true);
+    document.getElementById('new-password').focus();
   });
   document.getElementById('password-change-close').addEventListener('click', closePasswordDialog);
-  document.getElementById('password-change-cancel').addEventListener('click', closePasswordDialog);
-  document.getElementById('password-change-form').addEventListener('submit', async (event) => {
+  document.getElementById('password-change-cancel').addEventListener('click', () => showPasswordForm(false));
+  passwordForm.addEventListener('submit', async (event) => {
     event.preventDefault();
     const password = document.getElementById('new-password').value;
     const confirmation = document.getElementById('new-password-confirm').value;
@@ -1875,6 +1852,7 @@ function setupEventListeners() {
       return;
     }
     try {
+      if (isPreviewMode) return alert('미리보기에서는 비밀번호가 변경되지 않아요.');
       await window.SahaAuth.changePassword(password);
       closePasswordDialog();
       alert('비밀번호가 변경되었습니다. 다음 로그인부터 새 비밀번호를 사용해 주세요.');
@@ -1904,7 +1882,7 @@ function setupEventListeners() {
 
     const mHours = otMorningVal !== '' ? parseInt(otMorningVal) : 0;
     
-    const shiftDefaultAfternoon = (selectedShift === '당직') ? 3 : (selectedShift === '야간' ? 4 : 0);
+    const shiftDefaultAfternoon = baseHours(selectedShift, dateStr);
     const aHours = otAfternoonVal !== '' ? parseInt(otAfternoonVal) : shiftDefaultAfternoon;
 
     // 1. Daily Limit validation check: warns but allows manager bypass
@@ -1996,7 +1974,9 @@ function setupEventListeners() {
       emp.hall = hall; // Save updated living hall!
       emp.joinYearMonth = joinYearMonth;
       emp.totalLeave = totalLeave;
-      emp.shiftGroup = shiftGroup; // Save group change!
+      if (shiftGroup !== rosterGroup(emp, formatDateString(currentYear, currentMonth, 1))) {
+        emp.shiftGroup = shiftGroup;
+      }
       
       recalculateEmployeeLeaveCounts();
       saveState();
@@ -2106,15 +2086,19 @@ function setupEventListeners() {
   const loginIdOverlay = document.getElementById('change-login-id-overlay');
   const closeLoginIdChange = () => {
     loginIdOverlay.classList.remove('active');
+    loginIdOverlay.inert = true;
     document.getElementById('change-login-id-form').reset();
   };
   document.getElementById('change-login-id-close').addEventListener('click', closeLoginIdChange);
   document.getElementById('change-login-id-cancel').addEventListener('click', closeLoginIdChange);
   document.getElementById('change-login-id-form').addEventListener('submit', async (e) => {
     e.preventDefault();
-    if (!currentUser || currentUser.hall !== 'all') return;
     const employeeId = document.getElementById('change-login-employee-id').value;
+    if (!canChangeLoginId(employeeId)) return;
     const newLoginId = document.getElementById('change-login-new-id').value.trim().toLowerCase();
+    if (!window.SahaAuth.validateLoginId(newLoginId)) return alert('영문 소문자, 숫자, 하이픈으로 4~20자를 입력해 주세요.');
+    if (employees.find(emp => emp.id === employeeId)?.loginId === newLoginId) return alert('현재 아이디와 같아요.');
+    if (isPreviewMode) return alert('미리보기에서는 아이디가 변경되지 않아요.');
     if (!confirm(`로그인 ID를 '${newLoginId}'(으)로 변경하시겠습니까?`)) return;
     const submitButton = e.submitter;
     if (submitButton) submitButton.disabled = true;
@@ -2132,8 +2116,10 @@ function setupEventListeners() {
       }
       if (!data?.ok) throw new Error(data?.error || '로그인 ID 변경에 실패했습니다.');
       closeLoginIdChange();
-      await loadStateFromServer();
-      renderAdminDashboard();
+      for (const user of [currentUser, ...employees]) {
+        if (user?.id === employeeId) user.username = user.loginId = data.loginId;
+      }
+      await refreshAuthenticatedState();
       alert(`로그인 ID가 '${data.loginId}'(으)로 변경되었습니다.`);
     } catch (error) {
       alert('로그인 ID를 변경하지 못했습니다: ' + (error.message || error));
@@ -2214,6 +2200,7 @@ function openEditShiftModal(employee, dateStr, currentShift) {
   
   const select = document.getElementById('edit-shift-select');
   const selectOptions = Array.from(select.options).map(opt => opt.value);
+  select.onchange = null;
   select.value = selectOptions.includes(currentShift) ? currentShift : '주간';
 
   // Load existing override values
@@ -2225,8 +2212,13 @@ function openEditShiftModal(employee, dateStr, currentShift) {
     otMorningInput.value = modification.otMorning !== undefined && modification.otMorning !== null ? modification.otMorning : '';
     otAfternoonInput.value = modification.otAfternoon !== undefined && modification.otAfternoon !== null ? modification.otAfternoon : '';
   } else {
-    otMorningInput.value = '';
-    otAfternoonInput.value = '';
+    const plan = planDay(employee, dateStr);
+    otMorningInput.value = plan?.before || '';
+    otAfternoonInput.value = plan?.after ? baseHours(currentShift, dateStr) + plan.after : '';
+    select.onchange = () => {
+      otMorningInput.value = '';
+      otAfternoonInput.value = '';
+    };
   }
 
   document.getElementById('edit-shift-overlay').classList.add('active');
@@ -2453,6 +2445,26 @@ function openStaffRequestModal(employee, dateStr, currentShift) {
 }
 window.openStaffRequestModal = openStaffRequestModal;
 
+function renderMyProfile() {
+  if (!currentUser) return;
+  const person = employees.find(e => e.id === currentUser.id) || currentUser;
+  const set = (id, text) => { document.getElementById(id).textContent = text; };
+  const hall = { girincho: '기린초생활관', mulbongseon: '물봉선생활관', all: '전체 관리자' }[person.hall] || '소속 미등록';
+  const group = person.role === 'manager'
+    ? (person.hall === 'all' ? '' : '팀장')
+    : (person.shiftGroup ? rosterGroup(person, formatDateString(currentYear, currentMonth, 1)) + '조' : '');
+  set('profile-avatar', person.name?.[0] || '나');
+  set('profile-name', person.name || '이름 미등록');
+  set('profile-hall', [hall, group].filter(Boolean).join(' · '));
+  const joined = /^(\d{4})-(0[1-9]|1[0-2])(?:-\d{2})?$/.exec(person.joinYearMonth);
+  set('profile-joined', joined ? joined[1] + '년 ' + Number(joined[2]) + '월' : '미등록');
+  set('my-login-id', person.loginId || '미연결');
+  const days = value => value == null || value === '' ? '미등록' : value + '일';
+  set('profile-total', days(person.totalLeave));
+  set('profile-used', days(person.usedLeave));
+  set('profile-left', days(person.remainingLeave));
+}
+
 // Render My Page (for logged-in staff)
 function renderMyPage() {
   if (!currentUser) return;
@@ -2628,6 +2640,7 @@ function renderMyCalendar() {
     const isToday = dateStr === todayStr;
     if (isToday) el.classList.add('is-today');
     const shift = calculateShift(empData, dateStr);
+    el.title = getShiftTooltipText(shift, empData, dateStr);
     
     const { badgeClass, displayLabel } = getShiftBadgeAndLabel(shift);
     const personalSchedule = typeof window.getPersonalSchedule === 'function'
@@ -2950,9 +2963,16 @@ function updateLoginUI() {
 function getShiftTooltipText(shift, emp, dateStr) {
   let text = '';
   if (shift === '주간' || shift === '주') {
-    text = '주간 근무: 09:00 ~ 18:00 (휴게 1시간)';
+    const plan = planDay(emp, dateStr);
+    const manual = shiftModifications.some(m => m.employeeId === emp.id && m.date === dateStr);
+    const end = 18 - (manual ? 0 : plan?.early || 0);
+    text = '주간 근무: 09:00 ~ ' + end + ':00 (휴게 1시간)';
+    if (!manual && plan?.before) text += '\n시간외 ' + String(9 - plan.before).padStart(2,'0') + ':00~09:00';
+    if (!manual && plan?.after) text += '\n시간외 18:00~' + (18 + plan.after) + ':00';
+  } else if (shift === '조기') {
+    text = '조기 근무: 07:00 ~ 16:00 (휴게 1시간)';
   } else if (shift === '당직' || shift === '당') {
-    text = '당직 근무: 07:00 ~ 19:00 (휴게 1시간, 시간외 3시간 포함)';
+    text = dateStr >= '2027-01-01' ? '당직 근무: 07:00 ~ 18:00 (휴게 1시간, 시간외 2시간 포함)' : '당직 근무: 07:00 ~ 19:00 (휴게 1시간, 시간외 3시간 포함)';
   } else if (shift === '야간' || shift === '야') {
     text = '야간 근무: 18:00 ~ 익일 09:00 (휴게 5시간, 시간외 4시간 포함)';
   } else if (shift === '휴무' || shift === '휴') {
@@ -3021,6 +3041,31 @@ function updateStatsDashboard() {
 }
 
 // Render both Monthly Shift tables (Girincho and Mulbongseon) simultaneously
+function setRosterHeading(th, year, month, day, printWeekday = false) {
+  const name = getHolidayName(year, month, day);
+  const weekday = new Date(year, month, day).getDay();
+  if (name) th.classList.add('holiday');
+  else if (weekday === 0) th.classList.add('sunday');
+  else if (weekday === 6) th.classList.add('saturday');
+  th.innerHTML = `<div class="roster-heading">${printWeekday ? '' : '<strong>' + day + '</strong>'}
+    <span>${getKoranWeekday(year, month, day)}</span>
+    <small class="holiday-label">${escapeHtml(name || '')}</small></div>`;
+  if (name) th.title = name;
+}
+
+function shiftGuide(year) {
+  const modern = year >= 2027;
+  const day = '주 09:00~18:00 (8시간, 휴게 1시간)';
+  const early = '조 07:00~16:00 (8시간, 휴게 1시간)';
+  const duty = modern ? '당 07:00~18:00 (8시간, 휴게 1시간, 시간외 2시간)'
+                      : '당 07:00~19:00 (8시간, 휴게 1시간, 시간외 3시간)';
+  const night = '야 18:00~09:00 (8시간, 휴게 5시간, 시간외 4시간)';
+  const group = (title, shifts) => `<div><strong>${title}</strong>${shifts.map(line => '<div>' + line + '</div>').join('')}</div>`;
+  return '<div class="shift-guide">' +
+    group('생활지도원', modern ? [day, early, duty, night] : [day, duty, night]) +
+    group('생활지도원 팀장', modern ? [day, duty, night] : [day]) + '</div>';
+}
+
 function renderRoster() {
   const year = currentYear;
   const month = currentMonth;
@@ -3042,6 +3087,15 @@ function renderRoster() {
   renderRosterForHall('mulbongseon', 'roster-header-row-mulbongseon', 'roster-tbody-mulbongseon');
   // Render Managers
   renderRosterForManagers('roster-header-row-managers', 'roster-tbody-managers');
+
+  const section = document.getElementById('schedule-section-managers');
+  let guide = section.querySelector('.roster-guide');
+  if (!guide) {
+    guide = document.createElement('footer');
+    guide.className = 'roster-guide';
+    section.appendChild(guide);
+  }
+  guide.innerHTML = shiftGuide(year);
 
   // Update statistics
   updateStatsDashboard();
@@ -3065,7 +3119,7 @@ function renderRosterForHall(hall, headerRowId, tbodyId) {
   const totalDays = new Date(year, month + 1, 0).getDate();
   
   // Filter employees for current Living Hall
-  const filteredEmployees = employees.filter(emp => emp.role === 'staff' && emp.hall === hall);
+  const filteredEmployees = rosterMonth(year, month).filter(emp => emp.role === 'staff' && emp.hall === hall);
 
   // Generate Table Header
   const headerRow = document.getElementById(headerRowId);
@@ -3091,22 +3145,7 @@ function renderRosterForHall(hall, headerRowId, tbodyId) {
   
   for (let day = 1; day <= totalDays; day++) {
     const th = document.createElement('th');
-    const weekdayText = getKoranWeekday(year, month, day);
-    const holidayName = getHolidayName(year, month, day);
-    
-    const d = new Date(year, month, day);
-    if (holidayName) {
-      th.innerHTML = `${day}<br><span style="font-size: 0.75rem; font-weight: normal;">${weekdayText}</span><br><span class="holiday-label" style="font-size: 7px; font-weight: bold; line-height: 1.1; display: block; margin-top: 1px; color: #ef4444; white-space: nowrap;">${holidayName}</span>`;
-      th.classList.add('holiday');
-    } else {
-      th.innerHTML = `${day}<br><span style="font-size: 0.75rem; font-weight: normal;">${weekdayText}</span>`;
-      if (d.getDay() === 0) {
-        th.classList.add('sunday');
-      } else if (d.getDay() === 6) {
-        th.classList.add('saturday');
-      }
-    }
-    
+    setRosterHeading(th, year, month, day);
     headerRow.appendChild(th);
   }
 
@@ -3309,6 +3348,10 @@ function renderMobileRosterTable(card, rosterEmployees, year, month, hall) {
     const dateCell = document.createElement('th');
     dateCell.className = 'mobile-roster-date-col';
     dateCell.innerHTML = `<strong>${day}</strong><span>${getKoranWeekday(year, month, day)}</span>`;
+    const holiday = document.createElement('small');
+    holiday.className = 'holiday-label';
+    holiday.textContent = holidayName || '';
+    dateCell.appendChild(holiday);
     if (holidayName) dateCell.title = holidayName;
     row.appendChild(dateCell);
 
@@ -3316,7 +3359,7 @@ function renderMobileRosterTable(card, rosterEmployees, year, month, hall) {
       const cell = document.createElement('td');
       const shift = calculateShift(employee, dateStr);
       const { badgeClass, displayLabel } = getShiftBadgeAndLabel(shift);
-      cell.innerHTML = `<span class="badge ${badgeClass}">${displayLabel}</span>`;
+      cell.innerHTML = compactShiftHtml(employee, dateStr, badgeClass, displayLabel);
       cell.title = `${hallLabel} · ${employee.name} · ${dateStr} · ${shift}`;
       if (currentUser && currentUser.id === employee.id) cell.classList.add('is-me');
 
@@ -3357,7 +3400,8 @@ function renderRosterForManagers(headerRowId, tbodyId) {
   // Only living-hall team leaders belong in the shift roster.
   // Organization-wide administrators (director/chief/manager/developer) keep
   // their approval permissions but do not have working shifts to display.
-  const filteredEmployees = employees.filter(emp => emp.role === 'manager' && emp.hall !== 'all');
+  const filteredEmployees = employees.filter(emp => emp.role === 'manager' && emp.hall !== 'all')
+    .sort((a, b) => year >= 2027 ? a.id.localeCompare(b.id) : 0);
 
   // Generate Table Header
   const headerRow = document.getElementById(headerRowId);
@@ -3383,22 +3427,7 @@ function renderRosterForManagers(headerRowId, tbodyId) {
   
   for (let day = 1; day <= totalDays; day++) {
     const th = document.createElement('th');
-    const weekdayText = getKoranWeekday(year, month, day);
-    const holidayName = getHolidayName(year, month, day);
-    
-    const d = new Date(year, month, day);
-    if (holidayName) {
-      th.innerHTML = `${day}<br><span style="font-size: 0.75rem; font-weight: normal;">${weekdayText}</span><br><span class="holiday-label" style="font-size: 7px; font-weight: bold; line-height: 1.1; display: block; margin-top: 1px; color: #ef4444; white-space: nowrap;">${holidayName}</span>`;
-      th.classList.add('holiday');
-    } else {
-      th.innerHTML = `${day}<br><span style="font-size: 0.75rem; font-weight: normal;">${weekdayText}</span>`;
-      if (d.getDay() === 0) {
-        th.classList.add('sunday');
-      } else if (d.getDay() === 6) {
-        th.classList.add('saturday');
-      }
-    }
-    
+    setRosterHeading(th, year, month, day);
     headerRow.appendChild(th);
   }
 
@@ -3554,6 +3583,9 @@ window.printAllRosters = function() {
 
 // Helper: Populate the hidden Master Print Table matching reference image layout
 function populateMasterPrintTable() {
+  const notes = document.getElementById('print-shift-notes');
+  if (!notes.dataset.original) notes.dataset.original = notes.innerHTML;
+  notes.innerHTML = currentYear >= 2027 ? shiftGuide(currentYear) : notes.dataset.original;
   const year = currentYear;
   const month = currentMonth;
   const totalDays = new Date(year, month + 1, 0).getDate();
@@ -3631,19 +3663,7 @@ function populateMasterPrintTable() {
     th.style.fontSize = '7.5pt';
     th.style.fontWeight = 'normal';
     const d = new Date(year, month, day);
-    const holidayName = getHolidayName(year, month, day);
-    if (holidayName) {
-      th.innerHTML = `${getKoranWeekday(year, month, day)}<br><span class="holiday-label" style="font-size: 6px; font-weight: bold; line-height: 1.1; display: block; margin-top: 1px; color: #ef4444; white-space: nowrap;">${holidayName}</span>`;
-      th.classList.add('holiday');
-    } else {
-      th.textContent = getKoranWeekday(year, month, day);
-      if (d.getDay() === 0) {
-        th.classList.add('sunday');
-      } else if (d.getDay() === 6) {
-        th.classList.add('saturday');
-      }
-    }
-
+    setRosterHeading(th, year, month, day, true);
     if (d.getDay() === 0) {
       th.style.setProperty('border-right', '2.5px solid #000000', 'important');
     }
@@ -3655,11 +3675,12 @@ function populateMasterPrintTable() {
   tbody.innerHTML = '';
 
   // Girincho Employees
-  const girinchoStaff = employees.filter(emp => emp.role === 'staff' && emp.hall === 'girincho').sort((a, b) => a.shiftGroup - b.shiftGroup);
+  const girinchoStaff = rosterMonth(year, month).filter(emp => emp.role === 'staff' && emp.hall === 'girincho').sort((a, b) => a.shiftGroup - b.shiftGroup);
   // Mulbongseon Employees
-  const mulbongseonStaff = employees.filter(emp => emp.role === 'staff' && emp.hall === 'mulbongseon').sort((a, b) => a.shiftGroup - b.shiftGroup);
+  const mulbongseonStaff = rosterMonth(year, month).filter(emp => emp.role === 'staff' && emp.hall === 'mulbongseon').sort((a, b) => a.shiftGroup - b.shiftGroup);
   // Team Leaders
-  const teamLeaders = employees.filter(emp => emp.role === 'manager' && emp.hall !== 'all');
+  const teamLeaders = employees.filter(emp => emp.role === 'manager' && emp.hall !== 'all')
+    .sort((a, b) => year >= 2027 ? a.id.localeCompare(b.id) : 0);
 
   // Helper to append rows
   const renderSectionRows = (staffList, sectionLabel) => {
@@ -3962,11 +3983,11 @@ function populateMasterPrintTable() {
       day++;
     }
 
-    // Monthly Overtime Sum (Blank for team leaders)
+    // Team leaders joined the rotating schedule in January 2027.
     const sumTd = document.createElement('td');
     sumTd.className = 'print-sum-col';
     sumTd.style.fontWeight = 'bold';
-    sumTd.textContent = '';
+    sumTd.textContent = year >= 2027 ? monthlyTotalOt : '';
     tr.appendChild(sumTd);
 
     tbody.appendChild(tr);
@@ -4187,7 +4208,8 @@ function renderAdminEmployees() {
   const tbody = document.getElementById('admin-employees-tbody');
   tbody.innerHTML = '';
 
-  const relevantEmployees = employees.filter(emp => emp.role === 'staff');
+  const relevantEmployees = rosterMonth(currentYear, currentMonth).filter(emp => emp.role === 'staff')
+    .sort((a, b) => a.hall.localeCompare(b.hall) || a.shiftGroup - b.shiftGroup);
 
   relevantEmployees.forEach(emp => {
     const tr = document.createElement('tr');
@@ -4224,7 +4246,7 @@ window.openEditEmployeeModal = function(employeeId) {
   document.getElementById('edit-emp-login-id').value = emp.loginId || '미연결';
   document.getElementById('edit-emp-join').value = emp.joinYearMonth;
   document.getElementById('edit-emp-total').value = emp.totalLeave;
-  document.getElementById('edit-emp-group').value = emp.shiftGroup || 1;
+  document.getElementById('edit-emp-group').value = rosterGroup(emp, formatDateString(currentYear, currentMonth, 1)) || 1;
 
   document.getElementById('edit-employee-overlay').classList.add('active');
 };
@@ -4287,14 +4309,20 @@ window.openManagerTransferModal = function(managerId) {
   document.getElementById('transfer-manager-overlay').classList.add('active');
 };
 
+function canChangeLoginId(employeeId) {
+  return Boolean(currentUser && (currentUser.id === employeeId || (isUserAdmin() && currentUser.hall === 'all')));
+}
+
 window.openChangeLoginIdModal = function(employeeId) {
-  if (!currentUser || currentUser.hall !== 'all') return;
+  if (!canChangeLoginId(employeeId)) return;
   const employee = employees.find(e => e.id === employeeId);
   if (!employee) return alert('사용자 정보를 찾지 못했습니다.');
   document.getElementById('change-login-employee-id').value = employee.id;
-  document.getElementById('change-login-current').textContent = `${employee.name} / 현재 ID: ${employee.loginId || '미연결'}`;
+  document.getElementById('change-login-current').textContent = `${employee.name} · 현재 아이디 ${employee.loginId || '미연결'}`;
   document.getElementById('change-login-new-id').value = employee.loginId || '';
+  document.getElementById('change-login-id-overlay').inert = false;
   document.getElementById('change-login-id-overlay').classList.add('active');
+  document.getElementById('change-login-new-id').select();
 };
 
 window.openPasswordResetModal = function(employeeId) {
@@ -4376,7 +4404,7 @@ window.approveOvertime = async function(requestId) {
       }
     }
 
-    const baseOt = (shift === '당직') ? 3 : (shift === '야간' ? 4 : 0);
+    const baseOt = assignedHours(employee, req.date, shift);
     const approvedOtReq = overtimeRequests.filter(r => r.employeeId === req.employeeId && r.date === req.date && r.status === 'approved' && r.id !== req.id);
     const approvedOtHours = approvedOtReq.reduce((sum, r) => sum + parseInt(r.hours), 0);
     
@@ -4940,6 +4968,14 @@ window.deleteNotice = function(index) {
 };
 
 // Determine shift display badge class and single-character label (supporting full-day & partial 대휴)
+function compactShiftHtml(employee, dateStr, badgeClass, displayLabel) {
+  const badge = `<span class="badge ${badgeClass}">${displayLabel}</span>`;
+  if (dateStr < '2027-01-01') return badge;
+  return '<span style="display:inline-flex;align-items:center">' +
+    getOvertimeCellHtml(employee, dateStr, 'morning') + badge +
+    getOvertimeCellHtml(employee, dateStr, 'afternoon') + '</span>';
+}
+
 function getShiftBadgeAndLabel(shift) {
   let badgeClass = 'badge-off';
   let displayLabel = '휴';
@@ -4950,6 +4986,9 @@ function getShiftBadgeAndLabel(shift) {
   } else if (shift === '당직') {
     badgeClass = 'badge-duty';
     displayLabel = '당';
+  } else if (shift === '조기') {
+    badgeClass = 'badge-day';
+    displayLabel = '조';
   } else if (shift === '야간') {
     badgeClass = 'badge-night';
     displayLabel = '야';

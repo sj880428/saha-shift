@@ -305,7 +305,7 @@
       if (holidayName) dayCell.classList.add('holiday');
       if (dateStr === selectedDate) dayCell.classList.add('is-selected');
       dayCell.setAttribute('aria-label', `${month + 1}월 ${day}일, ${holidayName ? `${holidayName}, ` : ''}${shift}`);
-      dayCell.innerHTML = `<span class="mini-cal-day-num">${day}</span><span class="badge ${badgeClass}">${displayLabel}</span>${holidayName ? `<small class="mini-cal-holiday-name" title="${escapeHtml(holidayName)}">${escapeHtml(holidayName)}</small>` : ''}`;
+      dayCell.innerHTML = `<span class="mini-cal-day-num">${day}</span>${compactShiftHtml(employee, dateStr, badgeClass, displayLabel)}${holidayName ? `<small class="mini-cal-holiday-name" title="${escapeHtml(holidayName)}">${escapeHtml(holidayName)}</small>` : ''}`;
       dayCell.addEventListener('click', () => {
         if (dateInput) dateInput.value = dateStr;
         container.querySelectorAll('.mobile-request-calendar-day').forEach((cell) => cell.classList.remove('is-selected'));

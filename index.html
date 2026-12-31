@@ -13,7 +13,7 @@
   <link rel="icon" href="app-icon.png?v=20260907_1" type="image/png">
   <link rel="apple-touch-icon" href="app-icon.png?v=20260907_1">
   <title>사하의집 근무계획 - 연가 및 시간외 관리</title>
-  <link rel="stylesheet" href="styles.css?v=20260923_1">
+  <link rel="stylesheet" href="styles.css?v=202701_2">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
@@ -45,7 +45,7 @@
           <strong id="header-username-text" style="color: var(--text-main);">김기린</strong>
           <span id="header-role-wrap" style="color: var(--text-muted); font-size: 0.75rem;">(<span id="header-role-text">기린초생활관</span>)</span>
         </div>
-        <button id="btn-change-password" class="btn btn-secondary" style="padding: 0.25rem 0.5rem; font-size: 0.75rem; font-weight: 600; margin-left: 0.25rem;">비밀번호</button>
+        <button id="btn-change-password" class="btn btn-secondary" style="padding: 0.25rem 0.5rem; font-size: 0.75rem; font-weight: 600; margin-left: 0.25rem;">내 정보</button>
         <button id="btn-logout" class="btn btn-secondary" style="padding: 0.25rem 0.5rem; font-size: 0.75rem; font-weight: 600; margin-left: 0.25rem;">로그아웃</button>
       </div>
 
@@ -587,7 +587,7 @@
           <div id="staff-login-fields">
             <div class="auth-form-group">
               <label for="staff-login-id">직원 아이디</label>
-              <input type="text" id="staff-login-id" placeholder="예: girin03" inputmode="text" autocomplete="username" minlength="4" maxlength="20" required>
+              <input type="text" id="staff-login-id" placeholder="예: 1003" inputmode="text" autocomplete="username" minlength="4" maxlength="20" required>
             </div>
             <div class="auth-form-group">
               <label for="staff-password">숫자 비밀번호 8자리</label>
@@ -619,14 +619,34 @@
     </div>
   </div>
 
-  <!-- Password Change Dialog -->
-  <div class="dialog-overlay" id="password-change-overlay">
+  <!-- My profile -->
+  <div class="dialog-overlay" id="password-change-overlay" role="dialog" aria-modal="true" aria-labelledby="profile-title" inert>
     <div class="dialog-content" style="max-width: 400px;">
       <div class="dialog-header">
-        <h3 class="dialog-title">비밀번호 변경</h3>
-        <button type="button" class="btn-icon" id="password-change-close" style="border:none; font-size:1.25rem;">&times;</button>
+        <h3 class="dialog-title" id="profile-title">내 정보</h3>
+        <button type="button" class="btn-icon" id="password-change-close" aria-label="내 정보 닫기" style="border:none; font-size:1.25rem;">&times;</button>
       </div>
-      <form id="password-change-form">
+      <section id="profile-summary">
+        <div class="profile-person">
+          <span id="profile-avatar" aria-hidden="true"></span>
+          <div><strong id="profile-name"></strong><div id="profile-hall"></div></div>
+        </div>
+        <dl class="profile-details">
+          <div><dt>입사년월</dt><dd id="profile-joined"></dd></div>
+          <div><dt>아이디</dt><dd id="my-login-id"></dd></div>
+        </dl>
+        <dl class="profile-leave" aria-label="연가 현황">
+          <div><dt>전체 연가</dt><dd id="profile-total"></dd></div>
+          <div><dt>사용 연가</dt><dd id="profile-used"></dd></div>
+          <div><dt>남은 연가</dt><dd id="profile-left"></dd></div>
+        </dl>
+        <p class="profile-note">입사년월이나 연가 정보가 다르면 관리자에게 알려 주세요.</p>
+        <div class="profile-actions">
+          <button type="button" class="btn btn-secondary" id="edit-my-login" style="display:none">아이디 변경</button>
+          <button type="button" class="btn btn-secondary" id="edit-my-password">비밀번호 변경</button>
+        </div>
+      </section>
+      <form id="password-change-form" hidden>
         <div class="dialog-body">
           <p style="font-size:0.82rem;color:var(--text-muted);margin-bottom:1rem;">새 비밀번호는 숫자 8자리로 입력해 주세요.</p>
           <div class="auth-form-group">
@@ -639,8 +659,8 @@
           </div>
         </div>
         <div class="dialog-footer">
-          <button type="button" class="btn btn-secondary" id="password-change-cancel">취소</button>
-          <button type="submit" class="btn btn-primary">변경하기</button>
+          <button type="button" class="btn btn-secondary" id="password-change-cancel">뒤로</button>
+          <button type="submit" class="btn btn-primary">비밀번호 변경</button>
         </div>
       </form>
     </div>
@@ -744,6 +764,7 @@
             <label for="edit-shift-select">근무 형태 지정</label>
             <select id="edit-shift-select">
               <option value="주간">주간</option>
+              <option value="조기">조기</option>
               <option value="당직">당직</option>
               <option value="야간">야간</option>
               <option value="휴무">휴무</option>
@@ -767,7 +788,7 @@
 
           <div class="auth-form-group">
             <label for="edit-shift-ot-afternoon">오후 시간외 근무 지정 (시간)</label>
-            <input type="number" id="edit-shift-ot-afternoon" min="0" max="4" placeholder="비워두면 자동 계산 (당직:3h, 야간:4h, 그외:0h)">
+            <input type="number" id="edit-shift-ot-afternoon" min="0" max="4" placeholder="비워두면 해당 날짜의 기본 시간외 자동 계산">
             <p style="font-size: 0.725rem; color: var(--text-muted); margin-top: 0.25rem;">
               ※ 당직/야간의 기본 제공 시간외 외에 추가 수당 시간을 개별 지정할 수 있습니다.
             </p>
@@ -884,10 +905,10 @@
   </div>
 
   <!-- Login ID Change Dialog (System admin only) -->
-  <div class="dialog-overlay" id="change-login-id-overlay">
+  <div class="dialog-overlay" id="change-login-id-overlay" inert>
     <div class="dialog-content" style="max-width:400px;">
       <div class="dialog-header">
-        <h3 class="dialog-title">로그인 ID 변경</h3>
+        <h3 class="dialog-title">아이디 변경</h3>
         <button type="button" class="btn-icon" id="change-login-id-close" style="border:none;font-size:1.25rem;">&times;</button>
       </div>
       <form id="change-login-id-form">
@@ -895,10 +916,10 @@
           <input type="hidden" id="change-login-employee-id">
           <p id="change-login-current" style="margin-top:0;color:var(--text-muted);"></p>
           <div class="auth-form-group">
-            <label for="change-login-new-id">새 로그인 ID</label>
-            <input type="text" id="change-login-new-id" required minlength="4" maxlength="20" pattern="[a-z0-9-]{4,20}" placeholder="영문 소문자와 숫자, 4~20자">
+            <label for="change-login-new-id">새 아이디</label>
+            <input type="text" id="change-login-new-id" required minlength="4" maxlength="20" pattern="[a-z0-9\-]{4,20}" autocapitalize="none" spellcheck="false" autocomplete="off" placeholder="영문 소문자, 숫자, 하이픈 4~20자">
           </div>
-          <p style="font-size:0.78rem;color:#b45309;">변경 후에는 새 ID로 로그인해야 합니다. 비밀번호와 근무·신청 이력은 그대로 유지됩니다.</p>
+          <p style="font-size:0.78rem;color:#b45309;">다음 로그인부터 새 아이디를 사용해 주세요. 비밀번호와 근무·신청 이력은 그대로 유지됩니다.</p>
         </div>
         <div class="dialog-footer">
           <button type="button" class="btn btn-secondary" id="change-login-id-cancel">취소</button>
@@ -1067,7 +1088,7 @@
       </tr>
       <tr>
         <td style="text-align: center; font-weight: bold; background-color: #f1f5f9;">비고</td>
-        <td style="font-size: 8pt; line-height: 1.5; padding: 0.5rem;">
+        <td id="print-shift-notes" style="font-size: 8pt; line-height: 1.5; padding: 0.5rem;">
           주 09:00~18:00(8시간, 휴게 1시간)<br>
           당 07:00~19:00(8시간, 휴게 1시간, 시간외 3시간)<br>
           야 18:00~09:00(8시간, 휴게 5시간, 시간외 4시간)
@@ -1078,8 +1099,8 @@
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <script src="auth-service.js?v=20260814_3"></script>
-  <script src="app.js?v=20260923_1"></script>
-  <script src="mobile-enhancements.js?v=20260904_1"></script>
+  <script src="app.js?v=202701_2"></script>
+  <script src="mobile-enhancements.js?v=202701_2"></script>
   <script src="pwa.js?v=20260814_1"></script>
 </body>
 </html>
