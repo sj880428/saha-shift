@@ -13,7 +13,7 @@
   <link rel="icon" href="app-icon.png?v=20260907_1" type="image/png">
   <link rel="apple-touch-icon" href="app-icon.png?v=20260907_1">
   <title>사하의집 근무계획 - 연가 및 시간외 관리</title>
-  <link rel="stylesheet" href="styles.css?v=202701_d1">
+  <link rel="stylesheet" href="styles.css?v=202701_d2">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
@@ -45,6 +45,9 @@
           <strong id="header-username-text" style="color: var(--text-main);">김기린</strong>
           <span id="header-role-wrap" style="color: var(--text-muted); font-size: 0.75rem;">(<span id="header-role-text">기린초생활관</span>)</span>
         </div>
+        <button id="open-calendar" type="button" class="btn btn-primary" aria-haspopup="dialog" aria-controls="pc-calendar" hidden>
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v5m8-5v5M3 11h18M8 15h2m4 0h2"/></svg>달력 모드
+        </button>
         <button id="btn-change-password" class="btn btn-secondary" style="padding: 0.25rem 0.5rem; font-size: 0.75rem; font-weight: 600; margin-left: 0.25rem;">내 정보</button>
         <button id="btn-logout" class="btn btn-secondary" style="padding: 0.25rem 0.5rem; font-size: 0.75rem; font-weight: 600; margin-left: 0.25rem;">로그아웃</button>
       </div>
@@ -126,7 +129,7 @@
     <!-- Mulbongseon Living Hall (7 members) Card -->
     <section id="schedule-section-mulbongseon" class="card schedule-card" style="margin-bottom: 2rem;">
       <div class="card-header">
-        <h2 class="card-title">물봉선생활관 월간 근무 현황표 (7명)</h2>
+        <h2 class="card-title">물봉선생활관 월간 근무 현황표 (6명)</h2>
       </div>
       <!-- Table Container -->
       <div class="roster-table-container">
@@ -165,7 +168,7 @@
 
     <!-- My Page Section (Visible to logged-in Instructors) -->
     <section id="mypage-section" style="display: none; margin-bottom: 2rem;">
-      <h2 class="card-title" style="margin-bottom: 1rem;">마이페이지 (내 정보 및 이력)</h2>
+      <h2 class="card-title" style="margin-bottom: 1rem;">내 현황과 신청 이력</h2>
       <div class="mypage-grid">
         
         <!-- Left Column: Leave Stats only -->
@@ -543,6 +546,13 @@
   </nav>
 
   <!-- Personal schedule dialog -->
+  <dialog id="pc-calendar" aria-labelledby="pc-calendar-title">
+    <div class="pc-calendar-top">
+      <h2 id="pc-calendar-title">내 근무 달력</h2>
+      <button id="close-calendar" type="button" aria-label="달력 닫기" autofocus>×</button>
+    </div>
+    <div id="pc-calendar-body"></div>
+  </dialog>
   <div class="dialog-overlay personal-schedule-overlay" id="personal-schedule-overlay">
     <div class="dialog-content personal-schedule-dialog" role="dialog" aria-modal="true" aria-labelledby="personal-schedule-date-label">
       <div class="dialog-header personal-schedule-editor-heading">
@@ -907,7 +917,7 @@
     </div>
   </div>
 
-  <!-- Login ID Change Dialog (System admin only) -->
+  <!-- Login ID Change Dialog -->
   <div class="dialog-overlay" id="change-login-id-overlay" inert>
     <div class="dialog-content" style="max-width:400px;">
       <div class="dialog-header">
@@ -1102,8 +1112,8 @@
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <script src="auth-service.js?v=20260814_3"></script>
-  <script src="app.js?v=202701_d1"></script>
-  <script src="mobile-enhancements.js?v=202701_d1"></script>
+  <script src="app.js?v=202701_d2"></script>
+  <script src="mobile-enhancements.js?v=202701_d2"></script>
   <script src="pwa.js?v=20260814_1"></script>
 </body>
 </html>

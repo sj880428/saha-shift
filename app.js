@@ -1210,6 +1210,7 @@ async function initApp() {
   
   // Set up event listeners
   setupEventListeners();
+  setupDesktopCalendar();
   setupMobileStaffNavigation();
   setupAdminMobileNavigation();
   if (!isPreviewMode) subscribeRealtimeChanges();
@@ -2637,12 +2638,73 @@ function showShiftBanner(employee, dateStr) {
   banner.title = getShiftTooltipText(shift, employee, dateStr);
 }
 
-// Render personal calendar for My Page
+// The desktop calendar has its own month. Reuse the mobile calendar and
+// schedule editor so edits and background refreshes share one source of truth.
+let desktopMonth = null;
+let calendarOwner = null;
+
+function moveDesktopMonth(delta) {
+  if (!desktopMonth) return false;
+  desktopMonth = delta === 0 ? new Date() :
+    new Date(desktopMonth.getFullYear(), desktopMonth.getMonth() + delta, 1);
+  if (delta === 0) bannerDate = formatLocalDate(desktopMonth);
+  renderMyCalendar();
+  return true;
+}
+
+function setupDesktopCalendar() {
+  const dialog = document.getElementById('pc-calendar');
+  const trigger = document.getElementById('open-calendar');
+  const card = document.querySelector('.personal-calendar-card');
+  const editor = document.getElementById('personal-schedule-overlay');
+  const anchor = document.createComment('personal calendar');
+  const editorAnchor = document.createComment('schedule editor');
+  card.before(anchor);
+  editor.before(editorAnchor);
+  const mobile = window.matchMedia('(max-width: 768px)');
+
+  trigger.addEventListener('click', () => {
+    if (!currentUser || trigger.hidden || mobile.matches || dialog.open) return;
+    calendarOwner = currentUser.id;
+    desktopMonth = new Date(currentYear, currentMonth, 1);
+    document.getElementById('pc-calendar-body').append(card);
+    dialog.append(editor);
+    renderMyCalendar();
+    dialog.showModal();
+  });
+  document.getElementById('close-calendar').addEventListener('click', () => dialog.close());
+  dialog.addEventListener('cancel', event => {
+    if (editor.classList.contains('active')) {
+      event.preventDefault();
+      document.getElementById('personal-schedule-close').click();
+    }
+  });
+  dialog.addEventListener('click', event => {
+    if (event.target !== dialog) return;
+    const rect = dialog.getBoundingClientRect();
+    if (event.clientX < rect.left || event.clientX > rect.right ||
+        event.clientY < rect.top || event.clientY > rect.bottom) dialog.close();
+  });
+  dialog.addEventListener('close', () => {
+    if (editor.classList.contains('active')) document.getElementById('personal-schedule-close').click();
+    document.getElementById('personal-schedule-text').value = '';
+    editorAnchor.after(editor);
+    anchor.after(card);
+    desktopMonth = null;
+    calendarOwner = null;
+    if (currentUser) renderMyCalendar();
+    if (!trigger.hidden && !mobile.matches) trigger.focus({preventScroll:true});
+  });
+  mobile.addEventListener?.('change', () => {
+    if (dialog.open) dialog.close();
+    updateLoginUI();
+  });
+}
+
 function renderMyCalendar() {
   if (!currentUser) return;
-
-  const year = currentYear;
-  const month = currentMonth;
+  const year = desktopMonth ? desktopMonth.getFullYear() : currentYear;
+  const month = desktopMonth ? desktopMonth.getMonth() : currentMonth;
   const empData = employees.find(emp => emp.id === currentUser.id);
   if (!empData) return;
 
@@ -2774,6 +2836,7 @@ function setupMobileStaffNavigation() {
     document.getElementById('btn-change-password').click();
   });
   document.getElementById('calendar-today').addEventListener('click', () => {
+    if (moveDesktopMonth(0)) return;
     const now = new Date();
     currentYear = now.getFullYear();
     currentMonth = now.getMonth();
@@ -2946,6 +3009,10 @@ function selectMobileHallForUser() {
 
 // Update UI based on Current User login state
 function updateLoginUI() {
+  const calendar = document.getElementById('pc-calendar');
+  const personal = currentUser && currentUser.hall !== 'all';
+  document.getElementById('open-calendar').hidden = !personal;
+  if (calendar.open && (!personal || calendarOwner !== currentUser.id)) calendar.close();
   const mypageSection = document.getElementById('mypage-section');
   const adminSection = document.getElementById('admin-section');
   const btnLoginTrigger = document.getElementById('btn-login-trigger');
@@ -3199,6 +3266,9 @@ function renderRosterForHall(hall, headerRowId, tbodyId) {
   
   // Filter employees for current Living Hall
   const filteredEmployees = rosterMonth(year, month).filter(emp => emp.role === 'staff' && emp.hall === hall);
+
+  const heading = card.querySelector('.card-title');
+  heading.textContent = heading.textContent.replace(/\s*\(\d+명\)$/, '') + ' (' + filteredEmployees.length + '명)';
 
   // Generate Table Header
   const headerRow = document.getElementById(headerRowId);
@@ -3481,6 +3551,9 @@ function renderRosterForManagers(headerRowId, tbodyId) {
   // their approval permissions but do not have working shifts to display.
   const filteredEmployees = employees.filter(emp => emp.role === 'manager' && emp.hall !== 'all')
     .sort((a, b) => year >= 2027 ? a.id.localeCompare(b.id) : 0);
+
+  const heading = card.querySelector('.card-title');
+  heading.textContent = heading.textContent.replace(/\s*\(\d+명\)$/, '') + ' (' + filteredEmployees.length + '명)';
 
   // Generate Table Header
   const headerRow = document.getElementById(headerRowId);

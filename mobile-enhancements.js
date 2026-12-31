@@ -134,11 +134,21 @@
     if (saveButton) saveButton.disabled = false;
     renderPersonalScheduleList();
     if (overlay) overlay.classList.add('active');
+    if (desktopMonth) {
+      document.getElementById('pc-calendar-body').inert = true;
+      document.querySelector('.pc-calendar-top').inert = true;
+      textarea?.focus({preventScroll:true});
+    }
   }
 
   function closePersonalScheduleDialog() {
     const overlay = document.getElementById('personal-schedule-overlay');
     if (overlay) overlay.classList.remove('active');
+    if (desktopMonth) {
+      document.getElementById('pc-calendar-body').inert = false;
+      document.querySelector('.pc-calendar-top').inert = false;
+      document.querySelector('.personal-calendar-day.is-selected')?.focus({preventScroll:true});
+    }
   }
 
   async function saveSelectedPersonalSchedule() {
@@ -325,6 +335,7 @@
   }
 
   function changeMobileMonth(delta) {
+    if (moveDesktopMonth(delta)) return;
     currentMonth += delta;
     if (currentMonth < 0) {
       currentMonth = 11;
